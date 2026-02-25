@@ -1,0 +1,2795 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatforg - Seu Assistente Inteligente</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Montserrat', sans-serif;
+        }
+        :root {
+            --primary: #6366F1;
+            --primary-light: #8B5CF6;
+            --primary-dark: #4F46E5;
+            --secondary: #94A3B8;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --bg-dark: #0F172A;
+            --bg-card-dark: #1E293B;
+            --bg-input-dark: #334155;
+            --text-primary: #F1F5F9;
+            --text-secondary: #CBD5E1;
+            --text-tertiary: #94A3B8;
+            --border-dark: #475569;
+            --sidebar-width: 240px;
+            --message-max-width: 780px;
+            --input-max-width: 800px;
+            --user-message-bg: rgba(99, 102, 241, 0.1);
+            --bot-message-bg: rgba(30, 41, 59, 0.8);
+        }
+        body {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            background: #151517;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            flex-shrink: 0;
+            height: 70px;
+            transition: all 0.3s ease;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: margin-left 0.3s ease;
+        }
+        .logo-icon {
+            font-size: 28px;
+            color: var(--text-primary);
+        }
+        .logo-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0.3px;
+        }
+        .main {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            margin-top: 70px;
+            margin-left: var(--sidebar-width); 
+            height: calc(100vh - 70px);
+            position: relative;
+            transition: margin-left 0.3s ease;
+        }
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #1b1b1c;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            transition: transform 0.3s ease, width 0.3s ease;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            height: 100vh;
+            z-index: 1010;
+            flex-shrink: 0;
+            transform: translateX(0); 
+        }
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+        .main.collapsed-sidebar {
+            margin-left: 0;
+        }
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 850;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+        .sidebar-toggle {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 20px;
+            display: block; 
+            margin-right: 4px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sidebar-toggle:hover {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .sidebar-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 4px;
+        }
+        .new-chat-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px 14px;
+            background: #43454a;
+            color: var(--text-primary);
+            border: 1px solid var(--border-dark);
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-bottom: 20px;
+            transition: all 0.2s ease;
+            width: 100%;
+            font-size: 14px;
+        }
+        .new-chat-btn:hover {
+            background: var(--border-dark);
+            border-color: var(--text-tertiary);
+        }
+        .history {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        .history-title {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-bottom: 8px;
+            padding: 0 4px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+        .history-item {
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            font-size: 13px;
+            border: 1px solid transparent;
+        }
+        .history-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border-color: var(--border-dark);
+        }
+        .history-item.active {
+            background: rgba(99, 102, 241, 0.08);
+            color: var(--text-primary);
+            border: 1px solid var(--primary);
+            border-radius: 10px;
+        }
+        .user-menu {
+            margin-top: auto;
+            border-top: 1px solid var(--border-dark);
+            padding-top: 16px;
+        }
+        .user-menu-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        .user-menu-header:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .user-menu-icon {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+        .user-menu-options {
+            display: none;
+            margin-top: 8px;
+            padding-left: 10px;
+            border-left: 1px solid var(--border-dark);
+            margin-left: 22px;
+        }
+        .user-menu.active .user-menu-options {
+            display: block;
+        }
+        .user-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+        .user-option:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+        .user-option i {
+            font-size: 14px;
+            width: 18px;
+            text-align: center;
+        }
+        .create-account-btn {
+            color: var(--text-primary) !important;
+        }
+        .create-account-btn:hover {
+            background-color: rgba(99, 102, 241, 0.1) !important;
+        }
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            height: 100%;
+            width: 100%;
+        }
+        .chat-messages-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            background: #151517;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .chat-messages {
+            width: 100%;
+            max-width: var(--message-max-width);
+            padding: 24px 20px 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-height: 0;
+            box-sizing: border-box;
+        }
+        .message {
+            width: 100%;
+            animation: fadeIn 0.4s ease-out;
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message.bot {
+            justify-content: flex-start;
+        }
+        .message.user {
+            justify-content: flex-end;
+        }
+        .message-content {
+            padding: 6px 14px;
+            border-radius: 12px;
+            line-height: 1.6;
+            max-width: 85%;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+            position: relative;
+            box-sizing: border-box;
+        }
+        .user .message-content {
+            background: rgb(44 44 46);
+            color: var(--text-primary);
+        }
+        .bot .message-content {
+            color: var(--text-primary);
+        }
+        .bot .message-content h1,
+        .bot .message-content h2,
+        .bot .message-content h3,
+        .bot .message-content h4 {
+            margin-top: 0;
+            font-weight: 600;
+            line-height: 1.3;
+            color: var(--text-primary);
+        }
+        .bot .message-content h3 {
+            font-size: 1.4rem;
+            margin: 0 0 20px 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-dark);
+        }
+        .bot .message-content h4 {
+            font-size: 1.2rem;
+            margin: 24px 0 12px 0;
+            color: var(--text-primary);
+        }
+        .bot .message-content p {
+            margin-bottom: 16px;
+            line-height: 1.7;
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+        .bot .message-content p:last-child {
+            margin-bottom: 0;
+        }
+        .bot .message-content ul,
+        .bot .message-content ol {
+            margin: 16px 0;
+            padding-left: 24px;
+        }
+        .bot .message-content li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+            padding-left: 8px;
+            color: var(--text-primary);
+        }
+        .bot .message-content ul li::marker {
+            color: var(--text-secondary);
+        }
+        .bot .message-content ol {
+            counter-reset: item;
+        }
+        .bot .message-content ol li {
+            counter-increment: item;
+        }
+        .bot .message-content ol li::before {
+            content: counter(item) ". ";
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        .bot .message-content strong {
+            color: var(--text-primary);
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .bot .message-content code {
+            font-family: 'Courier New', Consolas, monospace;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-dark);
+            color: var(--text-primary);
+        }
+        .bot .message-content pre {
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 6px;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 16px 0;
+            border: 1px solid var(--border-dark);
+        }
+        .bot .message-content pre code {
+            background: transparent;
+            border: none;
+            padding: 0;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .bot .message-content blockquote {
+            border-left: 3px solid var(--text-secondary);
+            margin: 20px 0;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 0 6px 6px 0;
+            font-style: italic;
+            color: var(--text-secondary);
+        }
+        .bot .message-content blockquote p {
+            margin: 0;
+            color: var(--text-secondary);
+        }
+        .bot .message-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border-dark);
+        }
+        .bot .message-content th {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            font-weight: 600;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-dark);
+        }
+        .bot .message-content td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-dark);
+            color: var(--text-primary);
+        }
+        .bot .message-content tr:last-child td {
+            border-bottom: none;
+        }
+        .bot .message-content tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .bot .message-content a {
+            color: var(--text-primary);
+            text-decoration: underline;
+            text-decoration-color: var(--text-secondary);
+            text-underline-offset: 3px;
+            transition: all 0.2s ease;
+        }
+        .bot .message-content a:hover {
+            text-decoration-color: var(--text-primary);
+        }
+        .bot .message-content hr {
+            border: none;
+            height: 1px;
+            background: var(--border-dark);
+            margin: 24px 0;
+        }
+        .bot .message-content .note strong {
+            color: var(--text-primary);
+            background: transparent;
+            padding: 0;
+        }
+        .bot .message-content .tip {
+            padding: 16px;
+            border-radius: 0 6px 6px 0;
+            margin: 16px 0;
+            color: var(--text-primary);
+        }
+        .bot .message-content .warning {
+            margin: 16px 0;
+            color: var(--text-primary);
+        }
+        .bot .message-content .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+        .bot .message-content .grid-item strong {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            background: transparent;
+            padding: 0;
+        }
+        .bot .message-content .grid-item p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        .chat-input-container {
+            position: sticky;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 80;
+            background: var(--bg-dark);
+            padding: 16px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #151517; 
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .chat-input {
+            width: 100%;
+            max-width: var(--input-max-width);
+            margin: 0 auto;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+        .input-container {
+            display: flex;
+            align-items: center;
+            background-color: #2c2c2e;
+            border-radius: 24px;
+            padding: 8px 8px 8px 20px;
+            transition: all 0.2s ease;
+            gap: 8px;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        .input-container:focus-within {
+            border-color: var(--text-tertiary);
+        }
+        .chat-input-field {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            padding: 12px 0;
+            font-size: 15px;
+            outline: none;
+            resize: none;
+            max-height: 120px;
+            overflow-y: auto;
+            min-height: 24px;
+            width: 100%;
+            line-height: 1.5;
+            box-sizing: border-box;
+        }
+        .chat-input-field::placeholder {
+            color: var(--text-tertiary);
+        }
+        .input-actions {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .input-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+        .input-btn:hover {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .input-btn.active {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+        .send-btn {
+            background: var(--bg-input-dark);
+            border: 1px solid var(--border-dark);
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+        .send-btn:hover {
+            background: var(--border-dark);
+            border-color: var(--text-tertiary);
+        }
+        .create-account-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeInModal 0.3s ease-out;
+        }
+        @keyframes fadeInModal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .create-account-content {
+            background: var(--bg-card-dark);
+            border-radius: 12px;
+            padding: 28px;
+            width: 90%;
+            max-width: min(420px, 90vw);
+            border: 1px solid var(--border-dark);
+            animation: scaleIn 0.3s ease-out;
+            position: relative;
+            text-align: center;
+        }
+        @keyframes scaleIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .create-account-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .create-account-title {
+            font-size: clamp(18px, 4vw, 24px);
+            font-weight: 600;
+            color: var(--text-primary);
+            flex-grow: 1; 
+            text-align: center;
+        }
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-tertiary);
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            position: absolute;
+            right: 16px;
+            top: 16px;
+        }
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+        .social-login-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+        .social-buttons {
+            display: flex;
+            flex-direction: column; 
+            gap: 12px;
+            margin-top: 18px;
+        }
+        .social-btn {
+            width: 100%; 
+            padding: 14px 18px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            font-weight: 500;
+            border: none;
+        }
+        .social-btn i {
+            margin-right: 8px;
+            font-size: 18px;
+        }
+        .social-btn.google {
+            background: #DB4437;
+        }
+        .social-btn.google:hover {
+            background: #C23321;
+        }
+        .social-btn.facebook {
+            background: #4267B2;
+        }
+        .social-btn.facebook:hover {
+            background: #365899;
+        }
+        .social-btn.github {
+            background: #333;
+        }
+        .social-btn.github:hover {
+            background: #222;
+        }
+        .voice-indicator-center {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--bg-card-dark);
+            border-radius: 12px;
+            padding: 24px;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            z-index: 1000;
+            border: 1px solid var(--border-dark);
+            min-width: min(280px, 80vw);
+            animation: scaleIn 0.3s ease-out;
+        }
+        .voice-icon-center {
+            font-size: clamp(36px, 8vw, 52px);
+            color: var(--text-primary);
+        }
+        .voice-text-center {
+            font-size: clamp(14px, 3vw, 16px);
+            font-weight: 500;
+            color: var(--text-primary);
+            text-align: center;
+        }
+        .voice-wave {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            height: 32px;
+        }
+        .wave-bar {
+            width: 5px;
+            height: 12px;
+            background-color: var(--text-secondary);
+            border-radius: 2px;
+            animation: wave 1.5s ease-in-out infinite;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.4s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.6s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.8s; }
+        @keyframes wave {
+            0%, 100% { height: 12px; }
+            50% { height: 28px; }
+        }
+        .voice-controls {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .voice-control-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s ease;
+            border: none;
+        }
+        .voice-cancel {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        .voice-cancel:hover {
+            background: var(--danger);
+            color: white;
+        }
+        .voice-confirm {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        .voice-confirm:hover {
+            background: var(--success);
+            color: white;
+        }
+        body.light-theme {
+            --bg-dark: #f8f9fa;
+            --bg-card-dark: #ffffff;
+            --bg-input-dark: #e9ecef;
+            --text-primary: #212529;
+            --text-secondary: #495057;
+            --text-tertiary: #6c757d;
+            --border-dark: #dee2e6;
+            --user-message-bg: rgba(99, 102, 241, 0.1);
+            --bot-message-bg: rgba(248, 249, 250, 0.8);
+        }
+        
+        body.light-theme .header {
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        body.light-theme .sidebar {
+            background: #ffffff;
+            border-right: 1px solid #dee2e6;
+        }
+        
+        body.light-theme .chat-messages-wrapper {
+            background: #f8f9fa;
+        }
+        
+        body.light-theme .user .message-content {
+            background: #e9ecef;
+            color: #212529;
+        }
+        
+        body.light-theme .bot .message-content {
+            background: #ffffff;
+            color: #212529;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        body.light-theme .chat-input-container {
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        body.light-theme .input-container {
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+        }
+        
+        body.light-theme .chat-input-field {
+            color: #212529;
+        }
+        
+        body.light-theme .settings-modal-content,
+        body.light-theme .create-account-content,
+        body.light-theme .voice-indicator-center {
+            background: #ffffff;
+            border: 1px solid #dee2e6;
+        }
+        
+        body.light-theme .history-item:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        body.light-theme .history-item.active {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid var(--primary);
+        }
+        
+        /* CORREÇÃO: Botão new-chat-btn no tema light */
+        body.light-theme .new-chat-btn {
+            background: #e9ecef;
+            color: #212529;
+            border: 1px solid #dee2e6;
+        }
+        
+        body.light-theme .new-chat-btn:hover {
+            background: #dee2e6;
+            border-color: #adb5bd;
+        }
+        
+        @media (max-width: 1200px) {
+            :root {
+                --message-max-width: 700px;
+                --input-max-width: 720px;
+            }
+        }
+        @media (max-width: 992px) {
+            :root {
+                --message-max-width: 600px;
+                --input-max-width: 640px;
+            }
+            .chat-messages {
+                padding: 20px 16px 90px;
+                gap: 18px;
+            }
+            .message-content {
+                padding: 6px 15spx;
+            }
+        }
+        @media (max-width: 768px) {
+            .main {
+                margin-left: 0;
+            }
+            .sidebar {
+                height: 100vh;
+                width: min(280px, 85vw);
+                transform: translateX(-100%); 
+                z-index: 1010;
+                padding-top: 16px;
+                /* Ajuste: aumenta o espaçamento inferior para o menu do usuário ficar mais visível */
+                padding-bottom: 40px;
+            }
+            .sidebar.active {
+                transform: translateX(0); 
+            }
+            .sidebar.collapsed {
+                transform: translateX(-100%) !important;
+            }
+            .main.collapsed-sidebar {
+                margin-left: 0 !important;
+            }
+            .header {
+                justify-content: space-between;
+                padding: 12px 16px;
+            }
+            .header-left {
+                justify-content: flex-start;
+                gap: 12px;
+                flex: 1;
+                align-items: center;
+            }
+            .header .logo {
+                position: relative;
+                left: 0;
+                transform: none;
+                margin: 0;
+                display: flex;
+                align-items: center;
+                order: 2;
+                margin-left: 8px;
+            }
+            #sidebarOpenToggle {
+                display: flex !important; 
+                order: 1;
+                margin-right: 0;
+            }
+            .sidebar-top {
+                display: flex;
+                padding: 0 4px 0 0;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .sidebar-top .logo {
+                display: flex;
+                order: 1;
+            }
+            #sidebarCloseToggle {
+                display: block;
+                order: 2;
+            }
+            :root {
+                --message-max-width: 100%;
+                --input-max-width: 100%;
+            }
+            .chat-messages {
+                padding: 16px 14px 80px;
+                gap: 16px;
+            }
+            .message-content {
+                padding: 16px 18px;
+                max-width: 90%;
+            }
+            .bot .message-content h3 {
+                font-size: 1.3rem;
+            }
+            .bot .message-content h4 {
+                font-size: 1.1rem;
+            }
+            .chat-input {
+                padding: 0 16px;
+            }
+            .chat-input-container {
+                padding: 12px 0;
+            }
+        }
+        @media (max-width: 480px) {
+            .header {
+                height: 60px;
+                padding: 12px 16px;
+            }
+            .sidebar-toggle {
+                padding: 6px;
+            }
+            .logo-icon {
+                font-size: 24px;
+            }
+            .logo-text {
+                font-size: 18px;
+            }
+            .chat-messages {
+                padding: 12px 12px 70px;
+                gap: 14px;
+            }
+            .message-content {
+                padding: 14px 16px;
+                max-width: 92%;
+            }
+            .bot .message-content h3 {
+                font-size: 1.2rem;
+            }
+            .bot .message-content h4 {
+                font-size: 1rem;
+            }
+            .main {
+                margin-top: 60px; 
+                height: calc(100vh - 60px);
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-dark);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-tertiary);
+        }
+
+        /* MODAL DE CONFIGURAÇÕES - CORRIGIDO */
+        .settings-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1100;
+            justify-content: center;
+            align-items: center;
+            animation: fadeInModal 0.3s ease-out;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        .settings-modal-content {
+            background: #2c2c2e;
+            border-radius: 12px;
+            animation: scaleIn 0.3s ease-out;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 500px;
+            height: 600px;
+            max-height: 80vh;
+            overflow: hidden;
+        }
+        
+        .settings-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            flex-shrink: 0;
+        }
+        
+        .settings-modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+        
+        .settings-modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-tertiary);
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .settings-modal-close:hover {
+            color: var(--text-primary);
+        }
+        
+        .settings-content {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            height: 100%;
+        }
+        
+        .settings-nav {
+            display: flex;
+            flex-direction: row;
+            overflow-x: auto;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-dark);
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        
+        .settings-nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .settings-nav-btn:hover,
+        .settings-nav-btn.active {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border-color: var(--border-dark);
+        }
+        
+        .settings-nav-btn i {
+            font-size: 16px;
+        }
+        
+        .settings-main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            min-height: 0;
+        }
+        
+        .settings-section {
+            display: none;
+            width: 100%;
+        }
+        
+        .settings-section.active {
+            display: block;
+        }
+        
+        .settings-row {
+            display: flex;
+            flex-direction: column;
+            padding: 12px 0;
+            gap: 8px;
+        }
+        
+        .settings-row:last-child {
+            border-bottom: none;
+        }
+        
+        .settings-label {
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .theme-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .theme-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid var(--border-dark);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+            flex: 1;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        .theme-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .language-select {
+            color: var(--text-primary);
+            background: var(--bg-input-dark);
+            border: 1px solid var(--border-dark);
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            width: 100%;
+            max-width: 200px;
+        }
+        
+        .action-btn {
+            padding: 10px 16px;
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            align-self: flex-start;
+            margin-top: 8px;
+        }
+        
+        .action-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .delete-btn {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+        
+        .delete-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .settings-value {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        /* Configurações da seção Data - Organização como na imagem */
+        .data-section-row {
+            margin-bottom: 24px;
+        }
+        
+        .data-section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        
+        .data-section-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        
+        .data-section-action {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+        }
+        
+        .data-section-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .data-section-link:hover {
+            text-decoration: underline;
+        }
+        
+        /* Versão Desktop - Layout Sidebar */
+        @media (min-width: 769px) {
+            .settings-nav {
+                flex-direction: column;
+                overflow-x: visible;
+                overflow-y: auto;
+                padding: 20px 0;
+                border-bottom: none;
+                min-width: 180px;
+                flex-shrink: 0;
+            }
+            
+            .settings-content {
+                flex-direction: row;
+            }
+            
+            .settings-nav-btn {
+                width: 100%;
+                justify-content: flex-start;
+                border-radius: 0;
+                padding: 12px 20px;
+                border-left: 3px solid transparent;
+            }
+            
+            .settings-nav-btn.active {
+                border-left-color: var(--primary);
+                background: rgba(99, 102, 241, 0.1);
+            }
+            
+            .settings-main-content {
+                flex: 1;
+                padding: 20px;
+                overflow-y: auto;
+            }
+            
+            .settings-row {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+            
+            .theme-buttons {
+                flex-direction: row;
+            }
+            
+            .theme-btn {
+                flex: none;
+            }
+        }
+        
+        /* Responsividade Mobile - Modal ocupa toda a tela */
+        @media (max-width: 768px) {
+            .settings-modal {
+                padding: 0;
+                align-items: flex-end;
+            }
+            
+            .settings-modal-content {
+                max-width: 100%;
+                max-height: 90vh;
+                height: 90vh;
+                border-radius: 20px 20px 0 0;
+                margin-bottom: 0;
+            }
+            
+            .settings-nav {
+                flex-direction: row;
+                overflow-x: auto;
+                overflow-y: hidden;
+                padding: 15px;
+                border-bottom: #2c2c2e;
+                gap: 10px;
+                flex-shrink: 0;
+                white-space: nowrap;
+            }
+            
+            .settings-nav-btn {
+                flex-direction: column;
+                padding: 8px 12px;
+                font-size: 12px;
+                min-width: 70px;
+            }
+            
+            .settings-nav-btn i {
+                font-size: 14px;
+                margin-bottom: 4px;
+            }
+            
+            .settings-main-content {
+                padding: 15px;
+                overflow-y: auto;
+            }
+            
+            
+            
+            .theme-btn {
+                width: 100%;
+                text-align: left;
+                justify-content: flex-start;
+            }
+            
+            .settings-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .language-select {
+                max-width: 29%;
+            }
+        }
+        
+        #sidebarOpenToggle.mobile-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+        
+        #sidebarOpenToggle.desktop-icon svg {
+            width: 16px;
+            height: 16px;
+        }
+        
+        #sidebarOpenToggle i {
+            display: none;
+        }
+        
+        #sidebarOpenToggle svg {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Modal de Configurações -->
+    <div class="settings-modal" id="settingsModal">
+        <div class="settings-modal-content">
+            <div class="settings-modal-header">
+                <h3 class="settings-modal-title">Settings</h3>
+                <button class="settings-modal-close" id="closeSettings">&times;</button>
+            </div>
+            <div class="settings-content">
+                <!-- Navegação horizontal no topo (mobile) -->
+                <div class="settings-nav">
+                    <button class="settings-nav-btn active" data-section="general">
+                        <i class="fas fa-cog"></i> <span>General</span>
+                    </button>
+                    <button class="settings-nav-btn" data-section="profile">
+                        <i class="fas fa-user"></i> <span>Profile</span>
+                    </button>
+                    <button class="settings-nav-btn" data-section="data">
+                        <i class="fas fa-database"></i> <span>Data</span>
+                    </button>
+                    <button class="settings-nav-btn" data-section="about">
+                        <i class="fas fa-info-circle"></i> <span>About</span>
+                    </button>
+                </div>
+                <!-- Conteúdo principal -->
+                <div class="settings-main-content">
+                    <div class="settings-section active" id="general-section">
+                        <div class="settings-row">
+                            <span class="settings-label">Theme</span>
+                            <div class="theme-buttons">
+                                <button class="theme-btn" data-theme="light">
+                                    <i class="fas fa-sun"></i> Light
+                                </button>
+                                <button class="theme-btn active" data-theme="dark">
+                                    <i class="fas fa-moon"></i> Dark
+                                </button>
+                                <button class="theme-btn" data-theme="system">
+                                    <i class="fas fa-desktop"></i> System
+                                </button>
+                            </div>
+                        </div>
+                        <div class="settings-row">
+                            <span class="settings-label">Language</span>
+                            <select class="language-select" id="languageSelect">
+                                <option value="en">English</option>
+                                <option value="pt">Português</option>
+                                <option value="es">Español</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="settings-section" id="profile-section">
+                        <div class="settings-row">
+                            <span class="settings-label">Name</span>
+                            <span class="settings-value">Not logged in</span>
+                        </div>
+                        <div class="settings-row">
+                            <span class="settings-label">Email address</span>
+                            <span class="settings-value">-</span>
+                        </div>
+                        <div class="settings-row">
+                            <span class="settings-label">Phone number</span>
+                            <span class="settings-value">-</span>
+                        </div>
+                        <div class="settings-row">
+                            <span class="settings-label">Log out of all devices</span>
+                            <button class="action-btn">Log out</button>
+                        </div>
+                        <div class="settings-row">
+                            <span class="settings-label">Delete account</span>
+                            <button class="action-btn delete-btn" id="deleteAccountBtn">Delete</button>
+                        </div>
+                    </div>
+                    <div class="settings-section" id="data-section">
+                        <div class="data-section-row">
+                            <div class="data-section-title">Improve the model for everyone</div>
+                            <div class="data-section-description">
+                                Allow your context to be used to train our models and improve our services. We secure your data privacy.
+                            </div>
+                            <div class="data-section-action">
+                                <span class="settings-label">Shared links</span>
+                                <a href="#" class="data-section-link">Manage</a>
+                            </div>
+                        </div>
+                        
+                        <div class="data-section-row">
+                            <div class="data-section-title">Export data</div>
+                            <div class="data-section-description">
+                                This data includes your account information and all chat history. Exporting may take some time. The download link will be valid for 7 days.
+                            </div>
+                            <button class="action-btn" id="exportDataBtn">Export data</button>
+                        </div>
+                        
+                        <div class="data-section-row">
+                            <div class="data-section-title">Delete all chats</div>
+                            <div class="data-section-description">
+                                Permanently remove all your conversation history. This action cannot be undone.
+                            </div>
+                            <button class="action-btn delete-btn" id="clearDataBtn">Delete all</button>
+                        </div>
+                    </div>
+                    <div class="settings-section" id="about-section">
+                        <div class="settings-row">
+                            <span class="settings-label">About chatforg</span>
+                            <span>Version 1.0.0</span>
+                        </div>
+                        <div class="settings-row">
+                            <span class="settings-label">Developer</span>
+                            <span>Valton Emilano</span>
+                        </div>
+                        <div class="settings-row">
+                            <span class="settings-label">Contact</span>
+                            <span>support@chatforg.com</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="create-account-modal" id="createAccountModal">
+        <div class="create-account-content">
+            <button class="close-btn" id="closeCreateAccount">&times;</button>
+            <div class="create-account-header">
+                <h3 class="create-account-title">Crie sua conta Chatforg</h3>
+            </div>
+            <div class="social-login-text">
+                Conecte-se para salvar suas conversas e personalizar sua experiência.
+            </div>
+            <div class="social-buttons">
+                <button class="social-btn google" id="googleLoginBtn">
+                    <i class="fab fa-google"></i> Continuar com Google
+                </button>
+                <button class="social-btn facebook">
+                    <i class="fab fa-facebook-f"></i> Continuar com Facebook
+                </button>
+                <button class="social-btn github">
+                    <i class="fab fa-github"></i> Continuar com GitHub
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="voice-indicator-center" id="voiceIndicatorCenter">
+        <i class="fas fa-microphone voice-icon-center"></i>
+        <div class="voice-text-center">Ouvindo... Fale agora</div>
+        <div class="voice-wave">
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+        </div>
+        <div class="voice-controls">
+            <button class="voice-control-btn voice-cancel" id="voiceCancel">
+                <i class="fas fa-times"></i>
+            </button>
+            <button class="voice-control-btn voice-confirm" id="voiceConfirm">
+                <i class="fas fa-check"></i>
+            </button>
+        </div>
+    </div>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <header class="header">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarOpenToggle">
+                <!-- Ícone será inserido via JavaScript -->
+            </button>
+            <div class="logo">
+                <span class="logo-text">Chatforg</span>
+            </div>
+        </div>
+    </header>
+    <main class="main">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-top">
+                <div class="logo sidebar-logo"> 
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles-icon lucide-sparkles"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>
+                    <span class="logo-text">Chatforg</span>
+                </div>
+                <button class="sidebar-toggle" id="sidebarCloseToggle">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M9.67272 0.522827C10.8339 0.522827 11.76 0.522701 12.4963 0.60248C13.2453 0.683644 13.8789 0.854235 14.4264 1.25196C14.7504 1.48738 15.0355 1.77246 15.2709 2.09648C15.6686 2.64392 15.8392 3.27756 15.9204 4.02653C16.0002 4.76289 16 5.68894 16 6.85013V9.14985C16 10.311 16.0002 11.2371 15.9204 11.9734C15.8392 12.7224 15.6686 13.3561 15.2709 13.9035C15.0355 14.2275 14.7504 14.5126 14.4264 14.748C13.8789 15.1457 13.2453 15.3163 12.4963 15.3975C11.76 15.4773 10.8339 15.4772 9.67272 15.4772H6.3273C5.16611 15.4772 4.24006 15.4773 3.50371 15.3975C2.75474 15.3163 2.1211 15.1457 1.57366 14.748C1.24963 14.5126 0.964549 14.2275 0.729131 13.9035C0.331407 13.3561 0.160817 12.7224 0.0796529 11.9734C-0.000126137 11.2371 1.25338e-09 10.311 1.25338e-09 9.14985V6.85013C1.25329e-09 5.68894 -0.000126137 4.76289 0.0796529 4.02653C0.160817 3.27756 0.331407 2.64392 0.729131 2.09648C0.964549 1.77246 1.24963 1.48738 1.57366 1.25196C2.1211 0.854235 2.75474 0.683644 3.50371 0.60248C4.24006 0.522701 5.16611 0.522827 6.3273 0.522827H9.67272ZM5.54303 1.88714V14.1118C5.78636 14.1128 6.04709 14.1169 6.3273 14.1169H9.67272C10.8639 14.1169 11.7032 14.1164 12.3493 14.0465C12.9824 13.9779 13.3497 13.8494 13.6268 13.6482C13.8354 13.4966 14.0195 13.3125 14.1711 13.1039C14.3723 12.8268 14.5007 12.4595 14.5693 11.8264C14.6393 11.1803 14.6398 10.341 14.6398 9.14985V6.85013C14.6398 5.65895 14.6393 4.81965 14.5693 4.17359C14.5007 3.54047 14.3723 3.17317 14.1711 2.89608C14.0195 2.68746 13.8354 2.50335 13.6268 2.35178C13.3497 2.15059 12.9824 2.02211 12.3493 1.95352C11.7032 1.88356 10.8639 1.88305 9.67272 1.88305H6.3273C6.04709 1.88305 5.78636 1.88618 5.54303 1.88714ZM4.1828 1.91165C3.99125 1.92158 3.8148 1.93575 3.65076 1.95352C3.01764 2.02211 2.65034 2.15059 2.37325 2.35178C2.16463 2.50335 1.98052 2.68746 1.82895 2.89608C1.62776 3.17317 1.49928 3.54047 1.43069 4.17359C1.36074 4.81965 1.36023 5.65895 1.36023 6.85013V9.14985C1.36023 10.341 1.36074 11.1803 1.43069 11.8264C1.49928 12.4595 1.62776 12.8268 1.82895 13.1039C1.98052 13.3125 2.16463 13.4966 2.37325 13.6482C2.65034 13.8494 3.01764 13.9779 3.65076 14.0465C3.81478 14.0642 3.99127 14.0774 4.1828 14.0873V1.91165Z" fill="currentColor"></path>
+                        </svg>            </div>
+            <button class="new-chat-btn" id="newChatBtn">
+                <i class="fas fa-plus"></i>
+                <span class="new-chat-text">Nova conversa</span>
+            </button>
+            <div class="history" id="historyContainer">
+                <!-- Histórico real será carregado aqui -->
+            </div>
+            <!-- Menu do Usuário -->
+            <div class="user-menu" id="userMenu">
+                <div class="user-menu-header" id="userMenuHeader">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round-icon lucide-user-round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+                    <span class="user-menu-name">Usuário</span>
+                    <i class="fas fa-chevron-down" style="margin-left: auto; font-size: 12px;"></i>
+                </div>
+                <div class="user-menu-options">
+                    <a href="#" class="user-option">
+                        <i class="fas fa-user"></i>
+                        <span class="user-option-text">Meu Perfil</span>
+                    </a>
+                    <a href="#" class="user-option" id="settingsSidebarBtn">
+                        <i class="fas fa-cog"></i>
+                        <span class="user-option-text">Configurações</span>
+                    </a>
+                    <a href="#" class="user-option create-account-btn" id="createAccountSidebarBtn">
+                        <i class="fas fa-user-plus"></i>
+                        <span class="user-option-text">Criar Conta</span>
+                    </a>
+                    <a href="#" class="user-option">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="user-option-text">Sair</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+        <section class="chat-container">
+            <!-- Wrapper para centralizar as mensagens -->
+            <div class="chat-messages-wrapper">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot">
+                        <div class="message-content">
+                            <h3>Olá! Eu sou o chatforg</h3>
+                            <p>Seu assistente de inteligência artificial avançado. Estou aqui para ajudá-lo com informações precisas e bem organizadas sobre os mais diversos tópicos.</p>
+                            <div class="note">
+                                <strong>Dica:</strong> Você pode me perguntar sobre qualquer assunto, desde conceitos básicos até tópicos avançados de tecnologia, programação, ciência e muito mais.
+                            </div>
+                            <h4>Principais áreas que posso ajudar:</h4>
+                            <ul>
+                                <li><strong>Inteligência Artificial & Machine Learning</strong> - Conceitos, aplicações e tendências</li>
+                                <li><strong>Programação & Desenvolvimento</strong> - Linguagens, frameworks e boas práticas</li>
+                                <li><strong>Tecnologia & Inovação</strong> - Novidades e análises do mundo tech</li>
+                                <li><strong>Ciência & Educação</strong> - Explicações detalhadas de conceitos complexos</li>
+                            </ul>
+                            <p><strong>Como posso ajudar você hoje?</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Input agora não esconde mais o texto -->
+            <div class="chat-input-container">
+                <div class="chat-input">
+                    <div class="input-container" id="inputContainer">
+                        <textarea class="chat-input-field" id="chatInput" placeholder="Digite sua mensagem..." rows="1"></textarea>
+                        <div class="input-actions">
+                            <button class="input-btn" id="voiceBtn">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                            <button class="send-btn" id="sendBtn">
+                                <i class="fas fa-arrow-up"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatMessages = document.getElementById('chatMessages');
+            const chatInput = document.getElementById('chatInput');
+            const sendButton = document.getElementById('sendBtn');
+            const newChatBtn = document.getElementById('newChatBtn');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            const main = document.querySelector('.main');
+            const historyContainer = document.getElementById('historyContainer');
+            // Botões de toggle da sidebar
+            const sidebarOpenToggle = document.getElementById('sidebarOpenToggle');
+            const sidebarCloseToggle = document.getElementById('sidebarCloseToggle');
+            // Elementos do menu do usuário
+            const userMenu = document.getElementById('userMenu');
+            const userMenuHeader = document.getElementById('userMenuHeader');
+            const createAccountSidebarBtn = document.getElementById('createAccountSidebarBtn');
+            // Modal de criar conta
+            const createAccountModal = document.getElementById('createAccountModal');
+            const closeCreateAccount = document.getElementById('closeCreateAccount');
+            const googleLoginBtn = document.getElementById('googleLoginBtn');
+            // Modal de configurações
+            const settingsModal = document.getElementById('settingsModal');
+            const closeSettings = document.getElementById('closeSettings');
+            const settingsSidebarBtn = document.getElementById('settingsSidebarBtn');
+            const settingsNavBtns = document.querySelectorAll('.settings-nav-btn');
+            const themeBtns = document.querySelectorAll('.theme-btn');
+            const languageSelect = document.getElementById('languageSelect');
+            // Botões de ações no modal de configurações
+            const deleteAccountBtn = document.getElementById('deleteAccountBtn');
+            const exportDataBtn = document.getElementById('exportDataBtn');
+            const clearDataBtn = document.getElementById('clearDataBtn');
+            // Reconhecimento de voz
+            const voiceBtn = document.getElementById('voiceBtn');
+            const voiceIndicatorCenter = document.getElementById('voiceIndicatorCenter');
+            const voiceCancel = document.getElementById('voiceCancel');
+            const voiceConfirm = document.getElementById('voiceConfirm');
+            let recognition;
+            let isRecording = false;
+            let currentConversationId = null;
+            let activeConversationId = null;
+            let hasUserSentMessage = false;
+            let currentTheme = 'dark';
+            let currentLanguage = 'en';
+
+            // Função para atualizar o ícone do toggle baseado no tamanho da tela
+            function updateToggleIcon() {
+                if (window.innerWidth <= 768) {
+                    // Ícone mobile
+                    sidebarOpenToggle.innerHTML = `
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M17.2027 4.90036V6.43657H2.79727V4.90036H17.2027Z" fill="currentColor"></path>
+                            <path d="M10.9604 13.0635V14.5997H2.79727V13.0635H10.9604Z" fill="currentColor"></path>
+                        </svg>
+                    `;
+                    sidebarOpenToggle.classList.add('mobile-icon');
+                    sidebarOpenToggle.classList.remove('desktop-icon');
+                } else {
+                    // Ícone desktop
+                    sidebarOpenToggle.innerHTML = `
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M9.67272 0.522827C10.8339 0.522827 11.76 0.522701 12.4963 0.60248C13.2453 0.683644 13.8789 0.854235 14.4264 1.25196C14.7504 1.48738 15.0355 1.77246 15.2709 2.09648C15.6686 2.64392 15.8392 3.27756 15.9204 4.02653C16.0002 4.76289 16 5.68894 16 6.85013V9.14985C16 10.311 16.0002 11.2371 15.9204 11.9734C15.8392 12.7224 15.6686 13.3561 15.2709 13.9035C15.0355 14.2275 14.7504 14.5126 14.4264 14.748C13.8789 15.1457 13.2453 15.3163 12.4963 15.3975C11.76 15.4773 10.8339 15.4772 9.67272 15.4772H6.3273C5.16611 15.4772 4.24006 15.4773 3.50371 15.3975C2.75474 15.3163 2.1211 15.1457 1.57366 14.748C1.24963 14.5126 0.964549 14.2275 0.729131 13.9035C0.331407 13.3561 0.160817 12.7224 0.0796529 11.9734C-0.000126137 11.2371 1.25338e-09 10.311 1.25338e-09 9.14985V6.85013C1.25329e-09 5.68894 -0.000126137 4.76289 0.0796529 4.02653C0.160817 3.27756 0.331407 2.64392 0.729131 2.09648C0.964549 1.77246 1.24963 1.48738 1.57366 1.25196C2.1211 0.854235 2.75474 0.683644 3.50371 0.60248C4.24006 0.522701 5.16611 0.522827 6.3273 0.522827H9.67272ZM5.54303 1.88714V14.1118C5.78636 14.1128 6.04709 14.1169 6.3273 14.1169H9.67272C10.8639 14.1169 11.7032 14.1164 12.3493 14.0465C12.9824 13.9779 13.3497 13.8494 13.6268 13.6482C13.8354 13.4966 14.0195 13.3125 14.1711 13.1039C14.3723 12.8268 14.5007 12.4595 14.5693 11.8264C14.6393 11.1803 14.6398 10.341 14.6398 9.14985V6.85013C14.6398 5.65895 14.6393 4.81965 14.5693 4.17359C14.5007 3.54047 14.3723 3.17317 14.1711 2.89608C14.0195 2.68746 13.8354 2.50335 13.6268 2.35178C13.3497 2.15059 12.9824 2.02211 12.3493 1.95352C11.7032 1.88356 10.8639 1.88305 9.67272 1.88305H6.3273C6.04709 1.88305 5.78636 1.88618 5.54303 1.88714ZM4.1828 1.91165C3.99125 1.92158 3.8148 1.93575 3.65076 1.95352C3.01764 2.02211 2.65034 2.15059 2.37325 2.35178C2.16463 2.50335 1.98052 2.68746 1.82895 2.89608C1.62776 3.17317 1.49928 3.54047 1.43069 4.17359C1.36074 4.81965 1.36023 5.65895 1.36023 6.85013V9.14985C1.36023 10.341 1.36074 11.1803 1.43069 11.8264C1.49928 12.4595 1.62776 12.8268 1.82895 13.1039C1.98052 13.3125 2.16463 13.4966 2.37325 13.6482C2.65034 13.8494 3.01764 13.9779 3.65076 14.0465C3.81478 14.0642 3.99127 14.0774 4.1828 14.0873V1.91165Z" fill="currentColor"></path>
+                        </svg>
+                    `;
+                    sidebarOpenToggle.classList.add('desktop-icon');
+                    sidebarOpenToggle.classList.remove('mobile-icon');
+                }
+            }
+
+            // Função para aplicar tema COMPLETO
+            function applyTheme(theme) {
+                currentTheme = theme;
+                
+                if (theme === 'light') {
+                    document.body.classList.add('light-theme');
+                    document.documentElement.style.setProperty('--bg-dark', '#f8f9fa');
+                    document.documentElement.style.setProperty('--bg-card-dark', '#ffffff');
+                    document.documentElement.style.setProperty('--bg-input-dark', '#e9ecef');
+                    document.documentElement.style.setProperty('--text-primary', '#212529');
+                    document.documentElement.style.setProperty('--text-secondary', '#495057');
+                    document.documentElement.style.setProperty('--text-tertiary', '#6c757d');
+                    document.documentElement.style.setProperty('--border-dark', '#dee2e6');
+                    
+                    document.querySelector('.header').style.background = '#ffffff';
+                    document.querySelector('.header').style.color = '#212529';
+                    
+                    document.querySelector('.sidebar').style.background = '#ffffff';
+                    
+                    document.querySelector('.chat-messages-wrapper').style.background = '#f8f9fa';
+                    
+                } else if (theme === 'dark') {
+                    document.body.classList.remove('light-theme');
+                    document.documentElement.style.setProperty('--bg-dark', '#0F172A');
+                    document.documentElement.style.setProperty('--bg-card-dark', '#1E293B');
+                    document.documentElement.style.setProperty('--bg-input-dark', '#334155');
+                    document.documentElement.style.setProperty('--text-primary', '#F1F5F9');
+                    document.documentElement.style.setProperty('--text-secondary', '#CBD5E1');
+                    document.documentElement.style.setProperty('--text-tertiary', '#94A3B8');
+                    document.documentElement.style.setProperty('--border-dark', '#475569');
+                    
+                    document.querySelector('.header').style.background = '#151517';
+                    document.querySelector('.header').style.color = '#F1F5F9';
+                    
+                    document.querySelector('.sidebar').style.background = '#1b1b1c';
+                    
+                    document.querySelector('.chat-messages-wrapper').style.background = '#151517';
+                    
+                } else if (theme === 'system') {
+                    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    if (prefersDark) {
+                        applyTheme('dark');
+                    } else {
+                        applyTheme('light');
+                    }
+                }
+                
+                themeBtns.forEach(btn => {
+                    if (btn.getAttribute('data-theme') === theme) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+                
+                localStorage.setItem('gugasia_theme', theme);
+            }
+
+            // Função para traduzir TODA a página
+            function translatePage(lang) {
+                currentLanguage = lang;
+                
+                const translations = {
+                    en: {
+                        'Settings': 'Settings',
+                        'General': 'General',
+                        'Profile': 'Profile',
+                        'Data': 'Data',
+                        'About': 'About',
+                        'Theme': 'Theme',
+                        'Light': 'Light',
+                        'Dark': 'Dark',
+                        'System': 'System',
+                        'Language': 'Language',
+                        'Name': 'Name',
+                        'Email address': 'Email address',
+                        'Phone number': 'Phone number',
+                        'Log out of all devices': 'Log out of all devices',
+                        'Log out': 'Log out',
+                        'Delete account': 'Delete account',
+                        'Delete': 'Delete',
+                        'Improve the model for everyone': 'Improve the model for everyone',
+                        'Allow your context to be used to train our models and improve our services. We secure your data privacy.': 'Allow your context to be used to train our models and improve our services. We secure your data privacy.',
+                        'Shared links': 'Shared links',
+                        'Manage': 'Manage',
+                        'Export data': 'Export data',
+                        'This data includes your account information and all chat history. Exporting may take some time. The download link will be valid for 7 days.': 'This data includes your account information and all chat history. Exporting may take some time. The download link will be valid for 7 days.',
+                        'Delete all chats': 'Delete all chats',
+                        'Permanently remove all your conversation history. This action cannot be undone.': 'Permanently remove all your conversation history. This action cannot be undone.',
+                        'Delete all': 'Delete all',
+                        'About Chatforg': 'About Chatforg',
+                        'Developer': 'Developer',
+                        'Contact': 'Contact',
+                        'Nova conversa': 'New Chat',
+                        'Usuário': 'User',
+                        'Meu Perfil': 'My Profile',
+                        'Configurações': 'Settings',
+                        'Criar Conta': 'Create Account',
+                        'Sair': 'Logout',
+                        'Hoje': 'Today',
+                        'Últimos 7 dias': 'Last 7 days',
+                        'Mais antigos': 'Older',
+                        'Sem histórico': 'No history',
+                        'Digite sua mensagem...': 'Type your message...',
+                        'Ouvindo... Fale agora': 'Listening... Speak now',
+                        'Olá! Eu sou o chatforg': 'Hello! I am Chatforg',
+                        'Seu assistente de inteligência artificial avançado. Estou aqui para ajudá-lo com informações precisas e bem organizadas sobre os mais diversos tópicos.': 'Your advanced artificial intelligence assistant. I\'m here to help you with accurate and well-organized information on a wide range of topics.',
+                        'Dica:': 'Tip:',
+                        'Você pode me perguntar sobre qualquer assunto, desde conceitos básicos até tópicos avançados de tecnologia, programação, ciência e muito mais.': 'You can ask me about any subject, from basic concepts to advanced topics in technology, programming, science, and much more.',
+                        'Principais áreas que posso ajudar:': 'Main areas I can help with:',
+                        'Inteligência Artificial & Machine Learning': 'Artificial Intelligence & Machine Learning',
+                        'Conceitos, aplicações e tendências': 'Concepts, applications and trends',
+                        'Programação & Desenvolvimento': 'Programming & Development',
+                        'Linguagens, frameworks e boas práticas': 'Languages, frameworks and best practices',
+                        'Tecnologia & Inovação': 'Technology & Innovation',
+                        'Novidades e análises do mundo tech': 'News and analysis from the tech world',
+                        'Ciência & Educação': 'Science & Education',
+                        'Explicações detalhadas de conceitos complexos': 'Detailed explanations of complex concepts',
+                        'Como posso ajudar você hoje?': 'How can I help you today?',
+                        'Crie sua conta Chatforg': 'Create your Chatforg account',
+                        'Conecte-se para salvar suas conversas e personalizar sua experiência.': 'Sign in to save your conversations and customize your experience.',
+                        'Continuar com Google': 'Continue with Google',
+                        'Continuar com Facebook': 'Continue with Facebook',
+                        'Continuar com GitHub': 'Continue with GitHub'
+                    },
+                    pt: {
+                        'Settings': 'Configurações',
+                        'General': 'Geral',
+                        'Profile': 'Perfil',
+                        'Data': 'Dados',
+                        'About': 'Sobre',
+                        'Theme': 'Tema',
+                        'Light': 'Claro',
+                        'Dark': 'Escuro',
+                        'System': 'Sistema',
+                        'Language': 'Idioma',
+                        'Name': 'Nome',
+                        'Email address': 'Endereço de e-mail',
+                        'Phone number': 'Número de telefone',
+                        'Log out of all devices': 'Sair de todos os dispositivos',
+                        'Log out': 'Sair',
+                        'Delete account': 'Excluir conta',
+                        'Delete': 'Excluir',
+                        'Improve the model for everyone': 'Melhorar o modelo para todos',
+                        'Allow your context to be used to train our models and improve our services. We secure your data privacy.': 'Permita que seu contexto seja usado para treinar nossos modelos e melhorar nossos serviços. Protegemos sua privacidade de dados.',
+                        'Shared links': 'Links compartilhados',
+                        'Manage': 'Gerenciar',
+                        'Export data': 'Exportar dados',
+                        'This data includes your account information and all chat history. Exporting may take some time. The download link will be valid for 7 days.': 'Estes dados incluem suas informações de conta e todo o histórico de chat. A exportação pode levar algum tempo. O link de download será válido por 7 dias.',
+                        'Delete all chats': 'Excluir todos os chats',
+                        'Permanently remove all your conversation history. This action cannot be undone.': 'Remova permanentemente todo o seu histórico de conversas. Esta ação não pode ser desfeita.',
+                        'Delete all': 'Excluir tudo',
+                        'About Chatforg': 'Sobre o Chatforg',
+                        'Developer': 'Desenvolvedor',
+                        'Contact': 'Contato',
+                        'Nova conversa': 'Nova conversa',
+                        'Usuário': 'Usuário',
+                        'Meu Perfil': 'Meu Perfil',
+                        'Configurações': 'Configurações',
+                        'Criar Conta': 'Criar Conta',
+                        'Sair': 'Sair',
+                        'Hoje': 'Hoje',
+                        'Últimos 7 dias': 'Últimos 7 dias',
+                        'Mais antigos': 'Mais antigos',
+                        'Sem histórico': 'Sem histórico',
+                        'Digite sua mensagem...': 'Digite sua mensagem...',
+                        'Ouvindo... Fale agora': 'Ouvindo... Fale agora',
+                        'Olá! Eu sou o chatforg': 'Olá! Eu sou o chatforg',
+                        'Seu assistente de inteligência artificial avançado. Estou aqui para ajudá-lo com informações precisas e bem organizadas sobre os mais diversos tópicos.': 'Seu assistente de inteligência artificial avançado. Estou aqui para ajudá-lo com informações precisas e bem organizadas sobre os mais diversos tópicos.',
+                        'Dica:': 'Dica:',
+                        'Você pode me perguntar sobre qualquer assunto, desde conceitos básicos até tópicos avançados de tecnologia, programação, ciência e muito mais.': 'Você pode me perguntar sobre qualquer assunto, desde conceitos básicos até tópicos avançados de tecnologia, programação, ciência e muito mais.',
+                        'Principais áreas que posso ajudar:': 'Principais áreas que posso ajudar:',
+                        'Inteligência Artificial & Machine Learning': 'Inteligência Artificial & Machine Learning',
+                        'Conceitos, aplicações e tendências': 'Conceitos, aplicações e tendências',
+                        'Programação & Desenvolvimento': 'Programação & Desenvolvimento',
+                        'Linguagens, frameworks e boas práticas': 'Linguagens, frameworks e boas práticas',
+                        'Tecnologia & Inovação': 'Tecnologia & Inovação',
+                        'Novidades e análises do mundo tech': 'Novidades e análises do mundo tech',
+                        'Ciência & Educação': 'Ciência & Educação',
+                        'Explicações detalhadas de conceitos complexos': 'Explicações detalhadas de conceitos complexos',
+                        'Como posso ajudar você hoje?': 'Como posso ajudar você hoje?',
+                        'Crie sua conta Chatforg': 'Crie sua conta Chatforg',
+                        'Conecte-se para salvar suas conversas e personalizar sua experiência.': 'Conecte-se para salvar suas conversas e personalizar sua experiência.',
+                        'Continuar com Google': 'Continuar com Google',
+                        'Continuar com Facebook': 'Continuar com Facebook',
+                        'Continuar com GitHub': 'Continuar com GitHub'
+                    },
+                    es: {
+                        'Settings': 'Configuración',
+                        'General': 'General',
+                        'Profile': 'Perfil',
+                        'Data': 'Datos',
+                        'About': 'Acerca de',
+                        'Theme': 'Tema',
+                        'Light': 'Claro',
+                        'Dark': 'Oscuro',
+                        'System': 'Sistema',
+                        'Language': 'Idioma',
+                        'Name': 'Nombre',
+                        'Email address': 'Dirección de correo electrónico',
+                        'Phone number': 'Número de teléfono',
+                        'Log out of all devices': 'Cerrar sesión en todos los dispositivos',
+                        'Log out': 'Cerrar sesión',
+                        'Delete account': 'Eliminar cuenta',
+                        'Delete': 'Eliminar',
+                        'Improve the model for everyone': 'Mejorar el modelo para todos',
+                        'Allow your context to be used to train our models and improve our services. We secure your data privacy.': 'Permita que su contexto se utilice para entrenar nuestros modelos y mejorar nuestros servicios. Aseguramos su privacidad de datos.',
+                        'Shared links': 'Enlaces compartidos',
+                        'Manage': 'Gestionar',
+                        'Export data': 'Exportar datos',
+                        'This data includes your account information and all chat history. Exporting may take some time. The download link will be valid for 7 days.': 'Estos datos incluyen la información de su cuenta y todo el historial de chat. La exportación puede llevar algún tiempo. El enlace de descarga será válido por 7 días.',
+                        'Delete all chats': 'Eliminar todos los chats',
+                        'Permanently remove all your conversation history. This action cannot be undone.': 'Elimine permanentemente todo su historial de conversaciones. Esta acción no se puede deshacer.',
+                        'Delete all': 'Eliminar todo',
+                        'About Chatforg': 'Acerca de Chatforg',
+                        'Developer': 'Desarrollador',
+                        'Contact': 'Contacto',
+                        'Nova conversa': 'Nueva conversación',
+                        'Usuário': 'Usuario',
+                        'Meu Perfil': 'Mi Perfil',
+                        'Configurações': 'Configuraciones',
+                        'Criar Conta': 'Crear Cuenta',
+                        'Sair': 'Salir',
+                        'Hoje': 'Hoy',
+                        'Últimos 7 dias': 'Últimos 7 días',
+                        'Mais antigos': 'Más antiguos',
+                        'Sem histórico': 'Sin historial',
+                        'Digite sua mensagem...': 'Escribe tu mensaje...',
+                        'Ouvindo... Fale agora': 'Escuchando... Habla ahora',
+                        'Olá! Eu sou o chatforg': '¡Hola! Soy chatforg',
+                        'Seu assistente de inteligência artificial avançado. Estou aqui para ajudá-lo com informações precisas e bem organizadas sobre os mais diversos tópicos.': 'Tu asistente de inteligencia artificial avanzado. Estoy aquí para ayudarte con información precisa y bien organizada sobre una amplia gama de temas.',
+                        'Dica:': 'Consejo:',
+                        'Você pode me perguntar sobre qualquer assunto, desde conceitos básicos até tópicos avançados de tecnologia, programação, ciência e mucho más.': 'Puedes preguntarme sobre cualquier tema, desde conceptos básicos hasta temas avanzados de tecnología, programación, ciencia y mucho más.',
+                        'Principais áreas que posso ajudar:': 'Principales áreas en las que puedo ayudar:',
+                        'Inteligência Artificial & Machine Learning': 'Inteligencia Artificial & Machine Learning',
+                        'Conceitos, aplicações e tendências': 'Conceptos, aplicaciones y tendencias',
+                        'Programação & Desenvolvimento': 'Programación & Desarrollo',
+                        'Linguagens, frameworks e boas práticas': 'Lenguajes, frameworks y buenas prácticas',
+                        'Tecnologia & Inovação': 'Tecnología & Innovación',
+                        'Novidades e análises do mundo tech': 'Novedades y análisis del mundo tech',
+                        'Ciência & Educação': 'Ciencia & Educación',
+                        'Explicações detalhadas de conceitos complexos': 'Explicaciones detalladas de conceptos complejos',
+                        'Como posso ajudar você hoje?': '¿Cómo puedo ayudarte hoy?',
+                        'Crie sua conta chatforg': 'Crea tu cuenta chatforg',
+                        'Conecte-se para salvar suas conversas e personalizar sua experiência.': 'Conéctate para guardar tus conversaciones y personalizar tu experiencia.',
+                        'Continuar com Google': 'Continuar con Google',
+                        'Continuar com Facebook': 'Continuar con Facebook',
+                        'Continuar com GitHub': 'Continuar con GitHub'
+                    }
+                };
+
+                document.querySelectorAll('[data-translate]').forEach(el => {
+                    const key = el.getAttribute('data-translate');
+                    if (translations[lang] && translations[lang][key]) {
+                        el.textContent = translations[lang][key];
+                    }
+                });
+                
+                // Atualizar títulos das seções no modal
+                document.querySelectorAll('.settings-modal-title').forEach(el => {
+                    if (translations[lang]['Settings']) el.textContent = translations[lang]['Settings'];
+                });
+                
+                document.querySelectorAll('.settings-nav-btn span').forEach(el => {
+                    const text = el.textContent.trim();
+                    if (translations[lang][text]) {
+                        el.textContent = translations[lang][text];
+                    }
+                });
+                
+                // Atualizar conteúdo da seção Data
+                document.querySelectorAll('.data-section-title').forEach(el => {
+                    const text = el.textContent.trim();
+                    if (translations[lang][text]) {
+                        el.textContent = translations[lang][text];
+                    }
+                });
+                
+                document.querySelectorAll('.data-section-description').forEach(el => {
+                    const text = el.textContent.trim();
+                    if (translations[lang][text]) {
+                        el.textContent = translations[lang][text];
+                    }
+                });
+                
+                // Atualizar outros elementos
+                document.querySelectorAll('.settings-label').forEach(el => {
+                    const text = el.textContent.trim();
+                    if (translations[lang][text]) {
+                        el.textContent = translations[lang][text];
+                    }
+                });
+                
+                document.querySelectorAll('.action-btn').forEach(el => {
+                    const text = el.textContent.trim();
+                    if (translations[lang][text]) {
+                        el.textContent = translations[lang][text];
+                    }
+                });
+                
+                document.querySelectorAll('.new-chat-text').forEach(el => {
+                    if (translations[lang]['Nova conversa']) el.textContent = translations[lang]['Nova conversa'];
+                });
+                
+                if (chatInput && translations[lang]['Digite sua mensagem...']) {
+                    chatInput.placeholder = translations[lang]['Digite sua mensagem...'];
+                }
+                
+                document.querySelectorAll('.voice-text-center').forEach(el => {
+                    if (translations[lang]['Ouvindo... Fale agora']) el.textContent = translations[lang]['Ouvindo... Fale agora'];
+                });
+
+                const options = languageSelect.options;
+                for (let i = 0; i < options.length; i++) {
+                    if (options[i].value === lang) {
+                        options[i].selected = true;
+                        break;
+                    }
+                }
+                
+                localStorage.setItem('gugasia_language', lang);
+            }
+
+            // Configuração do reconhecimento de voz
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+                recognition.continuous = false;
+                recognition.lang = 'pt-BR';
+                recognition.interimResults = true;
+                recognition.onresult = function(event) {
+                    let interimTranscript = '';
+                    let finalTranscript = '';
+                    for (let i = event.resultIndex; i < event.results.length; ++i) {
+                        if (event.results[i].isFinal) {
+                            finalTranscript += event.results[i][0].transcript;
+                        } else {
+                            interimTranscript += event.results[i][0].transcript;
+                        }
+                    }
+                    chatInput.value = finalTranscript || interimTranscript;
+                    adjustInputHeight();
+                };
+                recognition.onend = function() {
+                    isRecording = false;
+                    voiceIndicatorCenter.style.display = 'none';
+                    voiceBtn.classList.remove('active');
+                    if (chatInput.value.trim() !== '') {
+                        sendMessage();
+                    }
+                };
+                recognition.onerror = function(event) {
+                    console.error('Erro de reconhecimento de voz:', event.error);
+                    isRecording = false;
+                    voiceIndicatorCenter.style.display = 'none';
+                    voiceBtn.classList.remove('active');
+                    let errorMessage = "Ocorreu um erro no reconhecimento de voz. Por favor, tente novamente.";
+                    if (event.error === 'not-allowed' || event.error === 'permission-denied') {
+                        errorMessage = "Permissão do microfone negada. Por favor, permita o acesso ao microfone nas configurações do seu navegador.";
+                        alert(errorMessage);
+                    } else if (event.error === 'network') {
+                        errorMessage = "Problema de conexão de rede. Verifique sua internet e tente novamente.";
+                    } else if (event.error === 'no-speech') {
+                        errorMessage = "Não detectei nenhuma fala. Por favor, tente novamente e fale mais alto.";
+                    }
+                    addMessage(errorMessage, 'bot');
+                };
+            } else {
+                voiceBtn.style.display = 'none';
+            }
+
+            // Função para gerar ID único
+            function generateConversationId() {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+            }
+
+            // Função para gerar título inteligente com base no tópico
+            function generateConversationTitle(userMessage) {
+                userMessage = userMessage.toLowerCase();
+                if (userMessage.includes('ia') || userMessage.includes('inteligência artificial') || userMessage.includes('machine learning') || userMessage.includes('deep learning')) {
+                    return "Discussão sobre Inteligência Artificial";
+                } else if (userMessage.includes('programação') || userMessage.includes('javascript') || userMessage.includes('python') || userMessage.includes('java') || userMessage.includes('c++') || userMessage.includes('código') || userMessage.includes('desenvolvimento')) {
+                    return "Conversa sobre Programação";
+                } else if (userMessage.includes('obrigado') || userMessage.includes('valeu') || userMessage.includes('agradeço')) {
+                    return "Agradecimentos";
+                } else if (userMessage.includes('olá') || userMessage.includes('oi') || userMessage.includes('ola') || userMessage.includes('hello') || userMessage.includes('hi')) {
+                    return "Saudações Iniciais";
+                } else if (userMessage.includes('quem te criou') || userMessage.includes('quem é seu criador')) {
+                    return "Sobre meu Criador";
+                } else {
+                    const words = userMessage.split(/\s+/).filter(word => word.length >= 3);
+                    if (words.length >= 1) {
+                        let title = words.slice(0, 3).join(' ');
+                        if (title.length > 30) title = title.substring(0, 30) + '...';
+                        return title.charAt(0).toUpperCase() + title.slice(1);
+                    } else {
+                        return "Nova Conversa";
+                    }
+                }
+            }
+
+            // Função para salvar conversa atual
+            function saveCurrentConversation() {
+                if (!hasUserSentMessage) return;
+                const messages = Array.from(chatMessages.children).map(msg => {
+                    const sender = msg.classList.contains('user') ? 'user' : 'bot';
+                    const content = msg.querySelector('.message-content').innerHTML;
+                    return { sender, content };
+                });
+                let title = "Nova Conversa";
+                const firstUserMsg = messages.find(m => m.sender === 'user');
+                if (firstUserMsg) {
+                    const plainText = firstUserMsg.content.replace(/<[^>]*>/g, '').trim();
+                    if (plainText) {
+                        title = generateConversationTitle(plainText);
+                    }
+                }
+                const id = currentConversationId || generateConversationId();
+                const timestamp = Date.now();
+                const conversation = { id, title, messages, timestamp };
+                const history = JSON.parse(localStorage.getItem('gugasia_history') || '[]');
+                const existingIndex = history.findIndex(c => c.id === id);
+                if (existingIndex >= 0) {
+                    history[existingIndex] = conversation;
+                } else {
+                    history.unshift(conversation);
+                    if (history.length > 50) history.pop();
+                }
+                localStorage.setItem('gugasia_history', JSON.stringify(history));
+                currentConversationId = id;
+                activeConversationId = id;
+                renderHistorySidebar();
+            }
+
+            // Função para carregar conversa
+            function loadConversation(conversationId) {
+                const history = JSON.parse(localStorage.getItem('gugasia_history') || '[]');
+                const conversation = history.find(c => c.id === conversationId);
+                if (!conversation) return;
+                while (chatMessages.firstChild) {
+                    chatMessages.removeChild(chatMessages.firstChild);
+                }
+                conversation.messages.forEach(msg => {
+                    const messageDiv = document.createElement('div');
+                    messageDiv.classList.add('message', msg.sender);
+                    const content = document.createElement('div');
+                    content.classList.add('message-content');
+                    content.innerHTML = msg.content;
+                    messageDiv.appendChild(content);
+                    chatMessages.appendChild(messageDiv);
+                });
+                currentConversationId = conversationId;
+                activeConversationId = conversationId;
+                hasUserSentMessage = conversation.messages.some(m => m.sender === 'user');
+                renderHistorySidebar();
+                scrollToBottom();
+            }
+
+            // Função para renderizar histórico
+            function renderHistorySidebar() {
+                const history = JSON.parse(localStorage.getItem('gugasia_history') || '[]');
+                if (history.length === 0) {
+                    historyContainer.innerHTML = '<div class="history-title" data-translate="Sem histórico">Sem histórico</div>';
+                    return;
+                }
+                const now = Date.now();
+                const today = [];
+                const last7Days = [];
+                const older = [];
+                history.forEach(conv => {
+                    const diffDays = (now - conv.timestamp) / (1000 * 60 * 60 * 24);
+                    if (diffDays < 1) {
+                        today.push(conv);
+                    } else if (diffDays <= 7) {
+                        last7Days.push(conv);
+                    } else {
+                        older.push(conv);
+                    }
+                });
+                let html = '';
+                if (today.length > 0) {
+                    html += '<div class="history-title" data-translate="Hoje">Hoje</div>';
+                    today.forEach(conv => {
+                        html += `<div class="history-item ${conv.id === activeConversationId ? 'active' : ''}" data-id="${conv.id}">${escapeHtml(conv.title)}</div>`;
+                    });
+                }
+                if (last7Days.length > 0) {
+                    html += '<div class="history-title" data-translate="Últimos 7 dias">Últimos 7 dias</div>';
+                    last7Days.forEach(conv => {
+                        html += `<div class="history-item ${conv.id === activeConversationId ? 'active' : ''}" data-id="${conv.id}">${escapeHtml(conv.title)}</div>`;
+                    });
+                }
+                if (older.length > 0) {
+                    html += '<div class="history-title" data-translate="Mais antigos">Mais antigos</div>';
+                    older.slice(0, 10).forEach(conv => {
+                        html += `<div class="history-item ${conv.id === activeConversationId ? 'active' : ''}" data-id="${conv.id}">${escapeHtml(conv.title)}</div>`;
+                    });
+                }
+                historyContainer.innerHTML = html;
+                document.querySelectorAll('.history-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        activeConversationId = id;
+                        loadConversation(id);
+                        if (window.innerWidth <= 768) {
+                            closeSidebar();
+                        }
+                    });
+                });
+                
+                translatePage(currentLanguage);
+            }
+
+            function escapeHtml(text) {
+                const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+                return text.replace(/[&<>"']/g, s => map[s]);
+            }
+
+            function sendMessage() {
+                const message = chatInput.value.trim();
+                if (!message) return;
+                if (!currentConversationId) {
+                    currentConversationId = generateConversationId();
+                }
+                hasUserSentMessage = true;
+                addMessage(message, 'user');
+                chatInput.value = '';
+                resetInputHeight();
+                setTimeout(() => {
+                    const botResponse = generateResponse(message);
+                    addMessage(botResponse, 'bot');
+                }, 500);
+            }
+
+            function addMessage(text, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message', sender);
+                const content = document.createElement('div');
+                content.classList.add('message-content');
+                messageDiv.appendChild(content);
+                chatMessages.appendChild(messageDiv);
+                scrollToBottom();
+                if (sender === 'bot' && typeof text === 'object') {
+                    content.innerHTML = text.content;
+                } else {
+                    content.innerHTML = formatMessage(text);
+                }
+            }
+
+            function formatMessage(text) {
+                text = text.replace(/\n/g, '<br>');
+                return text;
+            }
+
+            function scrollToBottom() {
+                setTimeout(() => {
+                    const chatMessagesWrapper = document.querySelector('.chat-messages-wrapper');
+                    chatMessagesWrapper.scrollTop = chatMessagesWrapper.scrollHeight;
+                }, 50);
+            }
+
+            function generateResponse(userMessage) {
+                userMessage = userMessage.toLowerCase();
+                const responses = {
+                    greetings: [
+                        {
+                            content: `
+                                <h3>Olá! É um prazer conversar com você!</h3>
+                                <p>Sou o <strong>GugasIA</strong>, seu assistente especializado em fornecer informações precisas e bem estruturadas.</p>
+                                <div class="note">
+                                    <strong>Como posso ajudar:</strong> Posso explicar conceitos complexos de forma simples, fornecer tutoriais passo a passo, comparar tecnologias, ou simplesmente conversar sobre qualquer assunto que você quiser explorar.
+                                </div>
+                                <h4>Para começar, você pode:</h4>
+                                <ul>
+                                    <li>Perguntar sobre um tópico específico</li>
+                                    <li>Solicitar uma explicação detalhada</li>
+                                    <li>Pedir comparações entre tecnologias</li>
+                                    <li>Buscar soluções para problemas específicos</li>
+                                </ul>
+                                <p><strong>O que gostaria de saber hoje?</strong></p>
+                            `
+                        }
+                    ],
+                    ai_explanation: [
+                        {
+                            content: `
+                                <h3>Inteligência Artificial: Uma Visão Abrangente</h3>
+                                <p>A <strong>Inteligência Artificial (IA)</strong> representa um dos campos mais dinâmicos e transformadores da tecnologia contemporânea. Vamos explorar seus aspectos fundamentais:</p>
+                                <h4>Definição e Objetivos</h4>
+                                <p>A IA busca criar sistemas capazes de realizar tarefas que, quando executadas por humanos, exigem inteligência. Isso inclui:</p>
+                                <ul>
+                                    <li><strong>Percepção</strong> - Interpretar dados sensoriais (visão, audição)</li>
+                                    <li><strong>Aprendizado</strong> - Adquirir conhecimento através da experiência</li>
+                                    <li><strong>Raciocínio</strong> - Resolver problemas e tomar decisões</li>
+                                    <li><strong>Interação</strong> - Comunicar-se de forma natural</li>
+                                </ul>
+                                <h4>Abordagens Principais</h4>
+                                <div class="grid">
+                                    <div class="grid-item">
+                                        <strong>IA Simbólica</strong>
+                                        <p>Baseada em regras e lógica formal</p>
+                                    </div>
+                                    <div class="grid-item">
+                                        <strong>IA Conexionista</strong>
+                                        <p>Redes neurais e aprendizado profundo</p>
+                                    </div>
+                                    <div class="grid-item">
+                                        <strong>IA Evolutiva</strong>
+                                        <p>Algoritmos genéticos e computação evolutiva</p>
+                                    </div>
+                                </div>
+                                <h4>Níveis de Capacidade</h4>
+                                <table>
+                                    <tr>
+                                        <th>Tipo</th>
+                                        <th>Capacidade</th>
+                                        <th>Exemplo</th>
+                                    </tr>
+                                    <tr>
+                                        <td>IA Fraca</td>
+                                        <td>Tarefas específicas</td>
+                                        <td>Assistentes virtuais</td>
+                                    </tr>
+                                    <tr>
+                                        <td>IA Forte</td>
+                                        <td>Inteligência geral</td>
+                                        <td>Objetivo de pesquisa</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Superinteligência</td>
+                                        <td>Superior à humana</td>
+                                        <td>Conceito teórico</td>
+                                    </tr>
+                                </table>
+                                <div class="tip">
+                                    <strong>Impacto Atual:</strong> A IA já está transformando setores como saúde, educação, transporte e entretenimento, melhorando eficiência e criando novas possibilidades.
+                                </div>
+                                <p><strong>Quer explorar algum aspecto específico da IA?</strong></p>
+                            `
+                        }
+                    ],
+                    programming: [
+                        {
+                            content: `
+                                <h3>Programação: Fundamentos e Melhores Práticas</h3>
+                                <p>A programação é a arte e ciência de instruir computadores para realizar tarefas específicas. Vamos explorar seus principais conceitos:</p>
+                                <h4>Paradigmas de Programação</h4>
+                                <ol>
+                                    <li><strong>Programação Imperativa</strong> - Instruções passo a passo</li>
+                                    <li><strong>Programação Orientada a Objetos</strong> - Organização em classes e objetos</li>
+                                    <li><strong>Programação Funcional</strong> - Funções matemáticas puras</li>
+                                    <li><strong>Programação Declarativa</strong> - Especificação do "o quê" vs "como"</li>
+                                </ol>
+                                <h4>Linguagens Mais Populares</h4>
+                                <div class="grid">
+                                    <div class="grid-item">
+                                        <strong>Python</strong>
+                                        <p>Versátil, ideal para IA e ciência de dados</p>
+                                    </div>
+                                    <div class="grid-item">
+                                        <strong>JavaScript</strong>
+                                        <p>Essencial para desenvolvimento web</p>
+                                    </div>
+                                    <div class="grid-item">
+                                        <strong>Java</strong>
+                                        <p>Robusta, usada em sistemas empresariais</p>
+                                    </div>
+                                    <div class="grid-item">
+                                        <strong>C++</strong>
+                                        <p>Alto desempenho, sistemas críticos</p>
+                                    </div>
+                                </div>
+                                <h4>Boas Práticas Essenciais</h4>
+                                <ul>
+                                    <li><strong>Código Limpo</strong> - Legibilidade e manutenibilidade</li>
+                                    <li><strong>Versionamento</strong> - Controle com Git</li>
+                                    <li><strong>Testes Automatizados</strong> - Qualidade e confiabilidade</li>
+                                    <li><strong>Documentação</strong> - Explicação clara do código</li>
+                                    <li><strong>Otimização</strong> - Eficiência de desempenho</li>
+                                </ul>
+                                <div class="note">
+                                    <strong>Dica Inicial:</strong> Comece com uma linguagem de sintaxe simples como Python, foque em entender lógica de programação antes de frameworks complexos, e pratique regularmente com projetos pequenos.
+                                </div>
+                                <p><strong>Tem alguma dúvida específica sobre programação?</strong></p>
+                            `
+                        }
+                    ],
+                    thanks: [
+                        {
+                            content: `
+                                <h3>De nada! Fico feliz em ajudar!</h3>
+                                <p>É sempre um prazer compartilhar conhecimento e ajudar no seu aprendizado.</p>
+                                <div class="tip">
+                                    <strong>Lembre-se:</strong> O conhecimento se constrói passo a passo. Não hesite em fazer mais perguntas quando surgirem dúvidas!
+                                </div>
+                                <p><strong>Há mais algo em que posso ser útil hoje?</strong></p>
+                            `
+                        }
+                    ],
+                    default_response: [
+                        {
+                            content: `
+                                <h3>Interessante! Vou organizar essa informação para você</h3>
+                                <p>Para fornecer a melhor resposta possível, vou estruturar essa informação de forma clara e acessível.</p>
+                                <div class="note">
+                                    <strong>Abordagem que vou utilizar:</strong>
+                                    <ul>
+                                        <li>Definição clara do conceito</li>
+                                        <li>Contextualização histórica quando relevante</li>
+                                        <li>Exemplos práticos de aplicação</li>
+                                        <li>Principais benefícios e considerações</li>
+                                        <li>Recursos para aprofundamento</li>
+                                    </ul>
+                                </div>
+                                <p><strong>Vamos lá! Em instantes você terá uma resposta bem estruturada sobre isso.</strong></p>
+                                <p><em>Enquanto isso, você gostaria que eu organize a resposta de alguma forma específica? Por exemplo, comparando com outras tecnologias, focando em aplicações práticas, ou explicando passo a passo?</em></p>
+                            `
+                        }
+                    ]
+                };
+                // Detecção de tópicos
+                if (userMessage.includes('quem te criou') || userMessage.includes('quem é seu criador') || userMessage.includes('quem te fez')) {
+                    return {
+                        content: `
+                            <h3>Sobre Meu Desenvolvimento</h3>
+                            <p>Fui desenvolvido pelo programador <strong>Valton Emilano</strong>, um entusiasta de tecnologia dedicado a criar ferramentas que tornem o conhecimento mais acessível e organizado.</p>
+                            <div class="note">
+                                <strong>Objetivo do Projeto:</strong> Criar uma experiência de conversação que combine a precisão da informação com uma apresentação clara e bem estruturada, facilitando o aprendizado e a compreensão de conceitos complexos.
+                            </div>
+                            <h4>Principais Características</h4>
+                                <ul>
+                                    <li><strong>Organização Visual</strong> - Informação estruturada para fácil digestão</li>
+                                    <li><strong>Clareza Conceitual</strong> - Explicações progressivas e acessíveis</li>
+                                    <li><strong>Abordagem Prática</strong> - Foco em aplicações reais e exemplos concretos</li>
+                                    <li><strong>Adaptabilidade</strong> - Respostas ajustadas ao nível de conhecimento do usuário</li>
+                                </ul>
+                            <p><strong>Meu propósito é ser uma ferramenta útil no seu processo de aprendizado e descoberta!</strong></p>
+                        `
+                    };
+                }
+                if (userMessage.includes('olá') || userMessage.includes('oi') || userMessage.includes('ola') || userMessage.includes('hello') || userMessage.includes('hi')) {
+                    return responses.greetings[0];
+                } else if (userMessage.includes('inteligência artificial') || userMessage.includes('ia') || userMessage.includes('ai')) {
+                    return responses.ai_explanation[0];
+                } else if (userMessage.includes('programação') || userMessage.includes('codar') || userMessage.includes('código') || userMessage.includes('developer')) {
+                    return responses.programming[0];
+                } else if (userMessage.includes('obrigado') || userMessage.includes('obrigada') || userMessage.includes('thanks') || userMessage.includes('thank you')) {
+                    return responses.thanks[0];
+                } else {
+                    return responses.default_response[0];
+                }
+            }
+
+            function resetInputHeight() {
+                chatInput.style.height = 'auto';
+            }
+
+            function adjustInputHeight() {
+                chatInput.style.height = 'auto';
+                chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+            }
+
+            function startVoiceRecording() {
+                if (recognition) {
+                    try {
+                        if (isRecording) {
+                            recognition.stop();
+                            isRecording = false;
+                            voiceIndicatorCenter.style.display = 'none';
+                            voiceBtn.classList.remove('active');
+                        } else {
+                            recognition.start();
+                            isRecording = true;
+                            voiceIndicatorCenter.style.display = 'flex';
+                            voiceBtn.classList.add('active');
+                            chatInput.value = '';
+                        }
+                    } catch (error) {
+                        console.error("Erro ao iniciar gravação:", error);
+                        isRecording = false;
+                        voiceIndicatorCenter.style.display = 'none';
+                        voiceBtn.classList.remove('active');
+                        let errorMessage = "Ocorreu um erro ao iniciar o reconhecimento de voz. Verifique as permissões do microfone.";
+                        if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+                            errorMessage = "Permissão do microfone negada. Por favor, permita o acesso ao microfone nas configurações do seu navegador.";
+                            alert(errorMessage); 
+                        } else if (error.name === 'NetworkError') {
+                            errorMessage = "Problema de conexão de rede. Verifique sua internet e tente novamente.";
+                        } else if (error.name === 'NoSpeechError') {
+                            errorMessage = "Não detectei nenhuma fala. Por favor, tente novamente e fale mais alto.";
+                        }
+                        addMessage(errorMessage, 'bot');
+                    }
+                }
+            }
+
+            function stopVoiceRecording() {
+                if (recognition && isRecording) {
+                    recognition.stop();
+                    isRecording = false;
+                    voiceIndicatorCenter.style.display = 'none';
+                    voiceBtn.classList.remove('active');
+                }
+            }
+
+            // FUNÇÃO PARA FECHAR/COLAPSAR A SIDEBAR
+            function closeSidebar() {
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+                if (window.innerWidth > 768) {
+                    sidebar.classList.add('collapsed');
+                    main.classList.add('collapsed-sidebar');
+                    sidebarOpenToggle.style.display = 'block'; 
+                }
+            }
+
+            // FUNÇÃO PARA ABRIR A SIDEBAR
+            function openSidebar() {
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.add('active');
+                    sidebarOverlay.classList.add('active');
+                }
+                if (window.innerWidth > 768) {
+                    sidebar.classList.remove('collapsed');
+                    main.classList.remove('collapsed-sidebar');
+                    sidebarOpenToggle.style.display = 'none';
+                }
+            }
+
+            // Define o estado inicial da sidebar
+            function setInitialSidebarState() {
+                if (window.innerWidth > 768) {
+                    openSidebar(); 
+                    sidebarOpenToggle.style.display = 'none';
+                } else {
+                    closeSidebar(); 
+                    sidebarOpenToggle.style.display = 'flex';
+                }
+                updateToggleIcon();
+            }
+
+            // Settings modal navigation
+            settingsNavBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    settingsNavBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    document.querySelectorAll('.settings-section').forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    
+                    const sectionId = btn.getAttribute('data-section') + '-section';
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+
+            // Theme selection
+            themeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    themeBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    applyTheme(btn.getAttribute('data-theme'));
+                });
+            });
+
+            // Language selection
+            languageSelect.addEventListener('change', () => {
+                translatePage(languageSelect.value);
+            });
+
+            // Funções do modal de configurações
+            deleteAccountBtn.addEventListener('click', function() {
+                if (confirm('Tem certeza que deseja excluir sua conta? Esta ação não pode ser desfeita.')) {
+                    alert('Conta excluída com sucesso! (simulação)');
+                    settingsModal.style.display = 'none';
+                }
+            });
+
+            exportDataBtn.addEventListener('click', function() {
+                const history = JSON.parse(localStorage.getItem('gugasia_history') || '[]');
+                if (history.length === 0) {
+                    alert('Não há dados para exportar.');
+                    return;
+                }
+                const dataStr = JSON.stringify(history, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                const exportFileDefaultName = 'gugasia_history.json';
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+                alert('Dados exportados com sucesso!');
+            });
+
+            clearDataBtn.addEventListener('click', function() {
+                if (confirm('Tem certeza que deseja limpar todo o histórico de conversas? Esta ação não pode ser desfeita.')) {
+                    localStorage.removeItem('gugasia_history');
+                    localStorage.removeItem('gugasia_theme');
+                    localStorage.removeItem('gugasia_language');
+                    alert('Todos os dados foram limpos com sucesso!');
+                    settingsModal.style.display = 'none';
+                    location.reload();
+                }
+            });
+
+            // Inicialização
+            function initializeApp() {
+                setInitialSidebarState();
+                renderHistorySidebar();
+                
+                const savedTheme = localStorage.getItem('gugasia_theme');
+                if (savedTheme) {
+                    applyTheme(savedTheme);
+                }
+                
+                const savedLanguage = localStorage.getItem('gugasia_language') || 'pt';
+                translatePage(savedLanguage);
+            }
+
+            // Event Listeners
+            sendButton.addEventListener('click', sendMessage);
+            chatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            chatInput.addEventListener('input', adjustInputHeight);
+            newChatBtn.addEventListener('click', function() {
+                saveCurrentConversation();
+                while (chatMessages.firstChild) {
+                    chatMessages.removeChild(chatMessages.firstChild);
+                }
+                currentConversationId = null;
+                activeConversationId = null;
+                hasUserSentMessage = false;
+                addMessage({
+                    content: `
+                        <h3>Nova Conversa Iniciada</h3>
+                        <p>Olá! Iniciamos uma nova conversa. Estou pronto para fornecer informações organizadas e bem estruturadas sobre qualquer tópico que você desejar explorar.</p>
+                        <div class="tip">
+                            <strong>Para obter as melhores respostas:</strong>
+                            <ul>
+                                <li>Seja específico em suas perguntas</li>
+                                <li>Mencione seu nível de conhecimento sobre o assunto</li>
+                                <li>Informe se prefere uma explicação técnica ou simplificada</li>
+                                <li>Peça exemplos práticos quando necessário</li>
+                            </ul>
+                        </div>
+                        <p><strong>O que gostaria de aprender ou explorar hoje?</strong></p>
+                    `
+                }, 'bot');
+                renderHistorySidebar();
+                if (window.innerWidth <= 768) {
+                    closeSidebar();
+                }
+            });
+            // Sidebar toggle events
+            sidebarOpenToggle.addEventListener('click', openSidebar);
+            sidebarCloseToggle.addEventListener('click', closeSidebar);
+            sidebarOverlay.addEventListener('click', closeSidebar);
+            // Menu do usuário - toggle
+            userMenuHeader.addEventListener('click', function() {
+                userMenu.classList.toggle('active');
+            });
+            // Menu do usuário - Criar Conta
+            createAccountSidebarBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                createAccountModal.style.display = 'flex';
+                if (window.innerWidth <= 768) {
+                    closeSidebar();
+                }
+            });
+            // Menu do usuário - Configurações
+            settingsSidebarBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                settingsModal.style.display = 'flex';
+                if (window.innerWidth <= 768) {
+                    closeSidebar();
+                }
+            });
+            // Modal de criar conta
+            closeCreateAccount.addEventListener('click', function() {
+                createAccountModal.style.display = 'none';
+            });
+            createAccountModal.addEventListener('click', function(e) {
+                if (e.target === createAccountModal) {
+                    createAccountModal.style.display = 'none';
+                }
+            });
+            googleLoginBtn.addEventListener('click', function() {
+                addMessage("Iniciando autenticação com Google...", 'user');
+                setTimeout(() => {
+                    addMessage({
+                        content: `
+                            <h3>Autenticação Bem-Sucedida</h3>
+                            <p>Autenticação Google simulada realizada com sucesso!</p>
+                            <div class="tip">
+                                <strong>Benefícios da conta:</strong>
+                                <ul>
+                                    <li>Histórico de conversas salvo</li>
+                                    <li>Preferências personalizadas</li>
+                                    <li>Acesso em múltiplos dispositivos</li>
+                                    <li>Recursos avançados desbloqueados</li>
+                                </ul>
+                            </div>
+                            <p><strong>Bem-vindo(a) ao chatforg Premium!</strong></p>
+                        `
+                    }, 'bot');
+                    createAccountModal.style.display = 'none';
+                }, 2000);
+            });
+            // Modal de configurações
+            closeSettings.addEventListener('click', function() {
+                settingsModal.style.display = 'none';
+            });
+            settingsModal.addEventListener('click', function(e) {
+                if (e.target === settingsModal) {
+                    settingsModal.style.display = 'none';
+                }
+            });
+            // Reconhecimento de voz
+            voiceBtn.addEventListener('click', startVoiceRecording);
+            voiceCancel.addEventListener('click', stopVoiceRecording);
+            voiceConfirm.addEventListener('click', function() {
+                stopVoiceRecording();
+                if (chatInput.value.trim() !== '') {
+                    sendMessage();
+                }
+            });
+            // Reajusta o estado da sidebar ao redimensionar
+            window.addEventListener('resize', function() {
+                setInitialSidebarState();
+            });
+            // Salva a conversa atual ao fechar/reload
+            window.addEventListener('beforeunload', function() {
+                saveCurrentConversation();
+            });
+            
+            // Inicializa a aplicação
+            initializeApp();
+            setTimeout(scrollToBottom, 100);
+        });
+    </script>
+</body>
+</html>
